@@ -101,6 +101,9 @@ Not supported (yet): `priority`, `cacheControl`, `headers`, `defaultSource`, `on
   (NDK 27) lacks → `UnsatisfiedLinkError: dlopen failed` at launch, **Release builds only**.
 - Coil stays on **3.4.0** (Kotlin 2.3.10 metadata); 3.5+ is compiled with Kotlin 2.4 and cannot be consumed by a
   Kotlin 2.2 app.
+- Coil's default `CacheStrategy` also caches 404/410/… responses, then throws on the cached entry without refetching, so
+  a URL that failed once stays broken until eviction. `ImageLoaders.kt` caches 2xx only and drops any HTTP error that
+  0.3.2 or earlier cached. Kingfisher never caches error responses (status check before download, ephemeral session).
 - Kingfisher: do not combine `.cacheMemoryOnly` with `.cacheOriginalImage` (fatal error in `CacheCallbackCoordinator`);
   the memory-only serializer is the safe equivalent. Do not add `.backgroundDecode`: ImageIO thumbnails are already decoded.
 - `nitrogen/generated` and `src/generated` are committed so consumers need no codegen step. Regenerate with
