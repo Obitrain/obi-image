@@ -11,9 +11,12 @@ import { Image, prefetch } from '@obitrain/react-native-image';
 import { Button } from './App';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { screenStyle } from './screen';
+import { E2E_SERVER_PORT } from './e2eServer';
 
 export const ASSET =
   'https://s3.fr-par.scw.cloud/obitrain.shared/e2e-tests/image.jpeg';
+// 404 until the e2e test flips its server to 200
+const RECOVER_URI = `http://localhost:${E2E_SERVER_PORT}/recover.png`;
 const RECYCLE_ROWS = Array.from({ length: 200 }, (_, i) => ({
   id: String(i),
   uri: `${ASSET}?r=${i}`,
@@ -25,6 +28,8 @@ export function Demo({ onBack }: { onBack: () => void }) {
   const [showList, setShowList] = useState(false);
   const [prefetched, setPrefetched] = useState('');
   const [cleared, setCleared] = useState(false);
+  const [recover, setRecover] = useState('loading');
+  const [attempt, setAttempt] = useState(0);
 
   if (showList) {
     return (
@@ -108,7 +113,26 @@ export function Demo({ onBack }: { onBack: () => void }) {
         />
         <Text testID="err">{error || 'no error yet'}</Text>
 
-        <Text style={styles.h}>5. Clearing the source</Text>
+        <Text style={styles.h}>5. Recovers once the URL stops failing</Text>
+        <Image
+          key={attempt}
+          testID="recoverImage"
+          source={{ uri: RECOVER_URI }}
+          onLoad={() => setRecover('loaded')}
+          onError={() => setRecover('error')}
+          style={styles.thumb}
+        />
+        <Text testID="recover">{recover}</Text>
+        <Button
+          testID="retry"
+          label="Retry the same URL"
+          onPress={() => {
+            setRecover('loading');
+            setAttempt((a) => a + 1);
+          }}
+        />
+
+        <Text style={styles.h}>6. Clearing the source</Text>
         <Image
           testID="clearableImage"
           source={cleared ? {} : { uri: `${ASSET}?demo=5` }}
@@ -126,7 +150,7 @@ export function Demo({ onBack }: { onBack: () => void }) {
           {cleared ? 'source cleared' : 'source set'}
         </Text>
 
-        <Text style={styles.h}>6. Recycling list</Text>
+        <Text style={styles.h}>7. Recycling list</Text>
         <Button
           testID="prefetch"
           label="Prefetch first 20 rows"
